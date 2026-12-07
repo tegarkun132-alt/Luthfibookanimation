@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FrameShelf — Pustaka Buku Animasi</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bg: '#0d0f14',
+            card: '#161922',
+            cardHover: '#1e222e',
+            border: '#262b38',
+            amberAccent: '#f59e0b',
+            cyanAccent: '#06b6d4',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d0f14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262b38;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #f59e0b;
+    }
+    
+    /* Filmstrip pattern motif */
+    .filmstrip-border {
+      background-image: radial-gradient(#262b38 20%, transparent 20%);
+      background-size: 12px 12px;
+    }
+    .timeline-grid {
+      background-size: 30px 30px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body class="bg-bg text-gray-200 font-sans min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-300">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Header / Navbar -->
+  <header class="sticky top-0 z-40 bg-bg/80 backdrop-blur-md border-b border-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-cyan-500 flex items-center justify-center text-bg font-extrabold text-xl shadow-lg shadow-amber-500/10">
+          <i data-lucide="clapperboard" class="w-6 h-6 text-slate-950"></i>
+        </div>
+        <div>
+          <span class="font-bold text-xl tracking-tight text-white flex items-center gap-1.5">
+            Frame<span class="text-amber-500">Shelf</span>
+          </span>
+          <span class="block text-[10px] text-gray-400 -mt-1 font-mono uppercase tracking-wider">Arsip Animasi</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-3">
+        <a href="#katalog" class="hidden sm:flex items-center gap-2 text-xs text-gray-300 hover:text-white px-3 py-2 rounded-lg transition-colors">
+          <i data-lucide="book-open" class="w-4 h-4"></i> Katalog
+        </a>
+        <button id="open-admin-btn" onclick="openAdminModal()" class="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-semibold text-xs px-4 py-2 rounded-lg transition-all shadow-md shadow-amber-500/20 active:scale-95">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Panel Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Demo Banner Notice (Shown if using fallback data) -->
+  <div id="demo-banner" class="hidden bg-amber-500/10 border-b border-amber-500/20 py-2.5 px-4 text-center text-xs text-amber-300">
+    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 flex-wrap">
+      <i data-lucide="info" class="w-4 h-4 text-amber-400"></i>
+      <span><strong>Mode Demo Active:</strong> Menampilkan contoh buku bawaan. Buka <strong>Panel Admin</strong> untuk menghubungkan ke GitHub & meng-upload file bukumu sendiri.</span>
+    </div>
+  </div>
+
+  <main class="flex-1">
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden pt-12 pb-16 md:pt-20 md:pb-24 border-b border-border timeline-grid">
+      <!-- Glow background -->
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-amber-500/10 blur-[120px] rounded-full pointer-events-none"></div>
+      <div class="absolute top-1/3 right-1/4 w-80 h-80 bg-cyan-500/10 blur-[100px] rounded-full pointer-events-none"></div>
+
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center relative z-10">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-card border border-border text-amber-400 text-xs font-medium mb-6 shadow-inner">
+          <i data-lucide="film" class="w-3.5 h-3.5"></i>
+          <span>Pustaka Referensi Seni & Teknik Animasi</span>
+        </div>
+
+        <!-- Heading -->
+        <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-tight mb-4">
+          Arsip & Referensi <br class="hidden sm:inline"/>
+          <span class="bg-gradient-to-r from-amber-400 via-amber-300 to-cyan-400 bg-clip-text text-transparent">
+            Buku Industri Animasi
+          </span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="text-sm sm:text-base text-gray-400 max-w-2xl mx-auto mb-8 font-normal leading-relaxed">
+          Kumpulan e-book, guide 12 prinsip animasi, buku storyboard, rigging 3D, character design, hingga artbook yang dapat diakses & diunduh secara bebas secara berkelanjutan.
+        </p>
+
+        <!-- Stats Counter -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-lg mx-auto mb-10">
+          <div class="bg-card/60 backdrop-blur border border-border/80 rounded-xl p-3 text-center">
+            <div id="stat-total-books" class="text-xl sm:text-2xl font-extrabold text-white">0</div>
+            <div class="text-[11px] text-gray-400">Total Koleksi</div>
+          </div>
+          <div class="bg-card/60 backdrop-blur border border-border/80 rounded-xl p-3 text-center">
+            <div id="stat-total-categories" class="text-xl sm:text-2xl font-extrabold text-cyan-400">0</div>
+            <div class="text-[11px] text-gray-400">Kategori Publikasi</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 bg-card/60 backdrop-blur border border-border/80 rounded-xl p-3 text-center">
+            <div class="text-xl sm:text-2xl font-extrabold text-amber-400">100%</div>
+            <div class="text-[11px] text-gray-400">Akses Langsung</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Content & Catalog Section -->
+    <section id="katalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <!-- Search, Filter & Sort Controls -->
+      <div class="bg-card border border-border rounded-2xl p-4 sm:p-5 mb-8 shadow-xl">
+        <div class="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
+          
+          <!-- Search input -->
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            <input 
+              type="text" 
+              id="search-input" 
+              placeholder="Cari judul buku, penulis, deskripsi..." 
+              class="w-full bg-bg border border-border rounded-xl pl-11 pr-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition-colors"
+              oninput="handleSearchFilter()"
+            >
+          </div>
+
+          <!-- Sort Dropdown -->
+          <div class="flex items-center gap-2 self-end lg:self-auto">
+            <label class="text-xs text-gray-400 whitespace-nowrap">Urutkan:</label>
+            <select id="sort-select" onchange="handleSearchFilter()" class="bg-bg border border-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 cursor-pointer">
+              <option value="newest">Terbaru Ditambahkan</option>
+              <option value="title-asc">Judul (A-Z)</option>
+              <option value="title-desc">Judul (Z-A)</option>
+              <option value="author-asc">Penulis (A-Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="mt-4 pt-4 border-t border-border/60 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="category-pills">
+          <!-- Dynamically populated pills -->
+        </div>
+      </div>
+
+      <!-- Book Grid Header -->
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-2">
+          <h2 class="text-lg font-bold text-white">Buku & Modul Tersedia</h2>
+          <span id="results-count" class="text-xs font-mono bg-border px-2.5 py-0.5 rounded-full text-gray-300">0 buku</span>
+        </div>
+      </div>
+
+      <!-- Book Grid -->
+      <div id="book-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden text-center py-16 bg-card/40 border border-border border-dashed rounded-2xl">
+        <div class="w-16 h-16 rounded-full bg-border/50 flex items-center justify-center mx-auto mb-4 text-gray-400">
+          <i data-lucide="book-x" class="w-8 h-8"></i>
+        </div>
+        <h3 class="text-lg font-semibold text-white mb-1">Buku Tidak Ditemukan</h3>
+        <p class="text-xs text-gray-400 max-w-sm mx-auto mb-4">Tidak ada buku yang sesuai dengan pencarian atau filter yang kamu pilih.</p>
+        <button onclick="resetFilters()" class="text-xs text-amber-400 hover:text-amber-300 underline font-medium">
+          Reset Filter Pencarian
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-border bg-card/30 mt-auto py-8">
+    <div class="max-w-7xl mx-auto px-4 text-center sm:flex sm:items-center sm:justify-between text-xs text-gray-500">
+      <div class="flex items-center justify-center gap-2 mb-3 sm:mb-0">
+        <div class="w-6 h-6 rounded-md bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">FS</div>
+        <span>FrameShelf &copy; 2026 — Dikelola via GitHub Pages</span>
+      </div>
+      <p>Khusus pembelajaran seni & teknik animasi 2D, 3D, & Visual Effects.</p>
+    </div>
+  </footer>
+
+
+  <!-- ADMIN MODAL (GitHub API CMS) -->
+  <div id="admin-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200">
+    <div class="bg-card border border-border w-full max-w-2xl rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden transform scale-95 transition-transform duration-200" id="admin-modal-content">
+      
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-border flex items-center justify-between bg-bg/50">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-amber-500"></i>
+          <h3 class="font-bold text-white text-base">Panel Admin GitHub CMS</h3>
+        </div>
+        <button onclick="closeAdminModal()" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-border transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Admin Tabs Navigation -->
+      <div class="flex border-b border-border bg-bg/30 px-6 gap-4 text-xs font-medium text-gray-400">
+        <button onclick="switchAdminTab('setup')" id="tab-btn-setup" class="py-3 border-b-2 border-amber-500 text-amber-400 flex items-center gap-1.5 transition-colors">
+          <i data-lucide="settings" class="w-4 h-4"></i> 1. Koneksi Repo
+        </button>
+        <button onclick="switchAdminTab('upload')" id="tab-btn-upload" class="py-3 border-b-2 border-transparent hover:text-white flex items-center gap-1.5 transition-colors">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i> 2. Upload Buku Baru
+        </button>
+        <button onclick="switchAdminTab('manage')" id="tab-btn-manage" class="py-3 border-b-2 border-transparent hover:text-white flex items-center gap-1.5 transition-colors">
+          <i data-lucide="layers" class="w-4 h-4"></i> 3. Kelola Buku (<span id="manage-count">0</span>)
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-1 text-xs">
+
+        <!-- TAB 1: SETUP KONEKSI GITHUB -->
+        <div id="tab-setup" class="space-y-4">
+          <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-300 space-y-1">
+            <p class="font-semibold flex items-center gap-1">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i> Tanpa Backend Server!
+            </p>
+            <p class="text-[11px] leading-relaxed text-amber-200/80">
+              Koneksi ini berjalan langsung dari browsermu ke API GitHub. Token kamu hanya disimpan di <code class="bg-black/30 px-1 rounded font-mono">localStorage</code> browser pribadi kamu dan tidak pernah dikirim ke mana pun selain ke <code class="bg-black/30 px-1 rounded font-mono">api.github.com</code>.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-gray-300 font-medium mb-1">GitHub Owner / Username</label>
+              <input type="text" id="gh-owner" placeholder="Contoh: username-kamu" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+            </div>
+            <div>
+              <label class="block text-gray-300 font-medium mb-1">Nama Repository</label>
+              <input type="text" id="gh-repo" placeholder="Contoh: pustaka-animasi" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-gray-300 font-medium mb-1">Branch Utama</label>
+              <input type="text" id="gh-branch" value="main" placeholder="main" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+            </div>
+            <div>
+              <label class="block text-gray-300 font-medium mb-1">GitHub Personal Access Token (PAT)</label>
+              <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500 font-mono">
+            </div>
+          </div>
+
+          <p class="text-[11px] text-gray-400">
+            * Butuh Personal Access Token? Buat di <a href="https://github.com/settings/tokens" target="_blank" class="text-cyan-400 underline">GitHub Developer Settings</a> dengan scope <strong>repo / contents: write</strong>.
+          </p>
+
+          <div class="flex items-center gap-3 pt-2">
+            <button onclick="saveGitHubSettings()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-xl transition-all flex items-center gap-1.5">
+              <i data-lucide="save" class="w-4 h-4"></i> Simpan Pengaturan
+            </button>
+            <button onclick="testGitHubConnection()" class="bg-border hover:bg-border/80 text-white font-medium px-4 py-2 rounded-xl transition-all flex items-center gap-1.5">
+              <i data-lucide="wifi" class="w-4 h-4"></i> Uji Koneksi API
+            </button>
+          </div>
+
+          <div id="connection-status" class="hidden p-3 rounded-xl text-xs font-mono"></div>
+        </div>
+
+        <!-- TAB 2: UPLOAD BUKU BARU -->
+        <div id="tab-upload" class="hidden space-y-4">
+
+          <!-- Upload Method Selector -->
+          <div class="flex items-center gap-2 bg-bg p-1 rounded-xl border border-border">
+            <button onclick="setUploadMode('direct')" id="btn-mode-direct" class="flex-1 py-1.5 rounded-lg text-xs font-medium bg-amber-500 text-slate-950 transition-all text-center">
+              A. Upload File Langsung (&le; 25MB)
+            </button>
+            <button onclick="setUploadMode('link')" id="btn-mode-link" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all text-center">
+              B. Link External / GitHub Releases (&gt; 25MB)
+            </button>
+          </div>
+
+          <!-- Metadata Form -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-gray-300 font-medium mb-1">Judul Buku *</label>
+              <input type="text" id="up-title" placeholder="Contoh: The Animator's Survival Kit" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+            </div>
+            <div>
+              <label class="block text-gray-300 font-medium mb-1">Penulis / Pengarang *</label>
+              <input type="text" id="up-author" placeholder="Contoh: Richard Williams" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+            </div>
+            <div>
+              <label class="block text-gray-300 font-medium mb-1">Kategori *</label>
+              <select id="up-category" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+                <option value="2D & Prinsip">2D & Prinsip</option>
+                <option value="3D & Rigging">3D & Rigging</option>
+                <option value="Storyboard">Storyboard</option>
+                <option value="Character Design">Character Design</option>
+                <option value="Stop-Motion">Stop-Motion</option>
+                <option value="Artbook & Visual">Artbook & Visual</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- MODE A: Direct File Input -->
+          <div id="upload-mode-direct-container" class="space-y-3">
+            <div>
+              <label class="block text-gray-300 font-medium mb-1">Pilih File Buku (PDF, EPUB, ZIP - Max 25MB)</label>
+              <input type="file" id="up-file-input" accept=".pdf,.epub,.zip" onchange="checkFileSize(this)" class="w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-border file:text-white hover:file:bg-border/80 border border-border rounded-xl bg-bg cursor-pointer">
+            </div>
+            <div id="file-size-warning" class="hidden p-2.5 bg-red-500/10 border border-red-500/20 text-red-300 text-[11px] rounded-xl">
+              ⚠️ Ukuran file lebih dari 25 MB! API GitHub REST memiliki batas upload langsung 25 MB. Disarankan upload file ke <strong>GitHub Releases</strong> repo ini, lalu pilih <strong>Mode B (Link External)</strong>.
+            </div>
+          </div>
+
+          <!-- MODE B: External Link Input -->
+          <div id="upload-mode-link-container" class="hidden space-y-3">
+            <div>
+              <label class="block text-gray-300 font-medium mb-1">URL Download Langsung / Release</label>
+              <input type="url" id="up-external-url" placeholder="https://github.com/user/repo/releases/download/v1.0/buku.pdf" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-gray-300 font-medium mb-1">Format</label>
+                <input type="text" id="up-ext-format" placeholder="PDF / EPUB" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+              </div>
+              <div>
+                <label class="block text-gray-300 font-medium mb-1">Ukuran File (Perkiraan)</label>
+                <input type="text" id="up-ext-size" placeholder="misal: 45 MB" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+              </div>
+            </div>
+          </div>
+
+          <!-- Cover Image Section -->
+          <div class="pt-2 border-t border-border">
+            <label class="block text-gray-300 font-medium mb-1">Gambar Sampul / Cover Buku (Opsional)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="file" id="up-cover-file" accept="image/*" class="w-full text-xs text-gray-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:bg-border file:text-white border border-border rounded-xl bg-bg">
+              <input type="url" id="up-cover-url" placeholder="atau paste Cover Image URL..." class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div>
+            <label class="block text-gray-300 font-medium mb-1">Deskripsi Singkat Buku</label>
+            <textarea id="up-description" rows="2" placeholder="Penjelasan singkat mengenai materi atau isi buku ini..." class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+
+          <!-- Upload Progress & Status -->
+          <div id="upload-progress-container" class="hidden space-y-2 pt-2">
+            <div class="w-full bg-bg rounded-full h-2 overflow-hidden border border-border">
+              <div id="upload-progress-bar" class="bg-gradient-to-r from-amber-500 to-cyan-500 h-full w-0 transition-all duration-300"></div>
+            </div>
+            <p id="upload-status-text" class="text-[11px] font-mono text-cyan-400">Menyiapkan upload...</p>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-2">
+            <button onclick="executeUploadBook()" id="btn-submit-upload" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-bold py-2.5 rounded-xl transition-all shadow-lg shadow-amber-500/10 flex items-center justify-center gap-2">
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+              <span>Proses & Publikasikan Ke GitHub</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 3: KELOLA BUKU -->
+        <div id="tab-manage" class="hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <p class="text-gray-400">Daftar buku yang tercatat dalam katalog saat ini.</p>
+            <button onclick="exportJSONBackup()" class="text-amber-400 hover:text-amber-300 flex items-center gap-1 font-mono text-[11px]">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export books.json
+            </button>
+          </div>
+
+          <div id="manage-book-list" class="space-y-2 max-h-[350px] overflow-y-auto pr-1">
+            <!-- Items rendered via JS -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // INITIALIZATION & GLOBAL STATE
+    // =========================================================================
+    let booksData = [];
+    let currentCategory = 'Semua';
+    let activeUploadMode = 'direct'; // 'direct' | 'link'
+
+    // Fallback Mock Data for immediate visual presentation if books.json doesn't exist yet
+    const FALLBACK_BOOKS = [
+      {
+        id: "demo-1",
+        title: "The Animator's Survival Kit",
+        author: "Richard Williams",
+        category: "2D & Prinsip",
+        format: "PDF",
+        size: "32 MB",
+        downloadUrl: "https://archive.org/details/TheAnimatorsSurvivalKit_201605",
+        coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=400&q=80",
+        description: "Kit panduan komprehensif 12 prinsip animasi dasar, timing, spacing, dan walk cycles terpopuler di dunia.",
+        addedAt: "2026-01-15T10:00:00Z"
+      },
+      {
+        id: "demo-2",
+        title: "Elemental Magic: The Art of Special Effects Animation",
+        author: "Joseph Gilland",
+        category: "2D & Prinsip",
+        format: "PDF",
+        size: "18 MB",
+        downloadUrl: "#",
+        coverUrl: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=400&q=80",
+        description: "Teknik mendesain efek visual animasi 2D klasik seperti air, api, ledakan, asap, dan angin secara organis.",
+        addedAt: "2026-02-01T14:30:00Z"
+      },
+      {
+        id: "demo-3",
+        title: "Rigging Periodical Guide for Maya & Blender",
+        author: "Community Open Doc",
+        category: "3D & Rigging",
+        format: "EPUB",
+        size: "8.5 MB",
+        downloadUrl: "#",
+        coverUrl: "",
+        description: "Panduan teknis pembuatan skeletal hierarchy, IK/FK switch, facial blendshapes, dan Python auto-rigging.",
+        addedAt: "2026-02-20T09:15:00Z"
+      },
+      {
+        id: "demo-4",
+        title: "Directing the Story: Professional Storyboarding",
+        author: "Francis Glebas",
+        category: "Storyboard",
+        format: "PDF",
+        size: "24 MB",
+        downloadUrl: "#",
+        coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=400&q=80",
+        description: "Buku panduan alur visual storytelling, shot composition, penataan kontinuitas adegan film animasi.",
+        addedAt: "2026-03-02T11:00:00Z"
+      }
+    ];
+
+    window.onload = async function() {
+      // Initialize Lucide icons
+      lucide.createIcons();
+      
+      // Auto-fill GitHub repo config from URL if available
+      autoDetectGitHubParams();
+
+      // Load books data from books.json or fallback
+      await loadBooksData();
+    };
+
+    // Auto detect owner and repo if hosted on username.github.io/repo-name
+    function autoDetectGitHubParams() {
+      const hostname = window.location.hostname;
+      const pathname = window.location.pathname.replace(/^\/|\/$/g, '');
+      
+      let defaultOwner = localStorage.getItem('fs_gh_owner') || '';
+      let defaultRepo = localStorage.getItem('fs_gh_repo') || '';
+
+      if (!defaultOwner && hostname.endsWith('.github.io')) {
+        defaultOwner = hostname.split('.')[0];
+      }
+      if (!defaultRepo && pathname) {
+        defaultRepo = pathname.split('/')[0];
+      }
+
+      document.getElementById('gh-owner').value = defaultOwner;
+      document.getElementById('gh-repo').value = defaultRepo;
+      document.getElementById('gh-branch').value = localStorage.getItem('fs_gh_branch') || 'main';
+      document.getElementById('gh-token').value = localStorage.getItem('fs_gh_token') || '';
+    }
+
+    // Fetch books.json from repo
+    async function loadBooksData() {
+      try {
+        const response = await fetch(`./books.json?t=${Date.now()}`);
+        if (response.ok) {
+          booksData = await response.json();
+          document.getElementById('demo-banner').classList.add('hidden');
+        } else {
+          throw new Error('books.json tidak ditemukan');
+        }
+      } catch (err) {
+        console.warn("Menggunakan data fallback/demo karena books.json belum ada di repo:", err);
+        booksData = [...FALLBACK_BOOKS];
+        document.getElementById('demo-banner').classList.remove('hidden');
+      }
+
+      renderCategoryPills();
+      renderBooks();
+      updateStats();
+      renderManageList();
+    }
+
+    // Update Stats Info
+    function updateStats() {
+      document.getElementById('stat-total-books').textContent = booksData.length;
+      const categories = new Set(booksData.map(b => b.category));
+      document.getElementById('stat-total-categories').textContent = categories.size;
+      document.getElementById('manage-count').textContent = booksData.length;
+    }
+
+    // =========================================================================
+    // RENDERING FUNCTIONS
+    // =========================================================================
+    
+    function renderCategoryPills() {
+      const categories = ['Semua', ...new Set(booksData.map(b => b.category))];
+      const container = document.getElementById('category-pills');
+      
+      container.innerHTML = categories.map(cat => {
+        const isActive = cat === currentCategory;
+        const activeClasses = isActive 
+          ? 'bg-amber-500 text-slate-950 font-semibold shadow-md shadow-amber-500/10' 
+          : 'bg-bg text-gray-400 hover:text-white hover:bg-border';
+        
+        return `<button onclick="filterByCategory('${cat}')" class="px-3.5 py-1.5 rounded-xl text-xs whitespace-nowrap transition-all ${activeClasses}">
+          ${cat}
+        </button>`;
+      }).join('');
+    }
+
+    function filterByCategory(cat) {
+      currentCategory = cat;
+      renderCategoryPills();
+      renderBooks();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('sort-select').value = 'newest';
+      currentCategory = 'Semua';
+      renderCategoryPills();
+      renderBooks();
+    }
+
+    function handleSearchFilter() {
+      renderBooks();
+    }
+
+    function renderBooks() {
+      const searchVal = document.getElementById('search-input').value.toLowerCase();
+      const sortVal = document.getElementById('sort-select').value;
+      const grid = document.getElementById('book-grid');
+      const emptyState = document.getElementById('empty-state');
+
+      // Filter
+      let filtered = booksData.filter(book => {
+        const matchCategory = currentCategory === 'Semua' || book.category === currentCategory;
+        const matchSearch = book.title.toLowerCase().includes(searchVal) || 
+                            book.author.toLowerCase().includes(searchVal) || 
+                            (book.description && book.description.toLowerCase().includes(searchVal));
+        return matchCategory && matchSearch;
+      });
+
+      // Sort
+      filtered.sort((a, b) => {
+        if (sortVal === 'newest') return new Date(b.addedAt || 0) - new Date(a.addedAt || 0);
+        if (sortVal === 'title-asc') return a.title.localeCompare(b.title);
+        if (sortVal === 'title-desc') return b.title.localeCompare(a.title);
+        if (sortVal === 'author-asc') return a.author.localeCompare(b.author);
+        return 0;
+      });
+
+      document.getElementById('results-count').textContent = `${filtered.length} buku`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(book => {
+        // Fallback typographic cover if coverUrl is missing
+        const coverHtml = book.coverUrl ? 
+          `<img src="${book.coverUrl}" alt="${book.title}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onerror="this.onerror=null; this.parentNode.innerHTML=getFallbackCoverHtml('${escapeQuotes(book.title)}', '${escapeQuotes(book.category)}');">` :
+          getFallbackCoverHtml(book.title, book.category);
+
+        return `
+          <div class="group bg-card border border-border rounded-2xl overflow-hidden hover:border-amber-500/50 transition-all duration-300 flex flex-col hover:shadow-xl hover:shadow-amber-500/5">
+            <!-- Cover image container -->
+            <div class="relative w-full h-56 bg-bg overflow-hidden flex items-center justify-center border-b border-border">
+              ${coverHtml}
+              <div class="absolute top-3 left-3 bg-bg/80 backdrop-blur border border-border/80 px-2.5 py-1 rounded-lg text-[10px] font-medium text-amber-400">
+                ${book.category}
+              </div>
+              <div class="absolute top-3 right-3 bg-bg/80 backdrop-blur border border-border/80 px-2 py-1 rounded-lg text-[10px] font-mono text-cyan-400">
+                ${book.format || 'PDF'} • ${book.size || 'FILE'}
+              </div>
+            </div>
+
+            <!-- Content -->
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="font-bold text-white text-base leading-snug group-hover:text-amber-400 transition-colors line-clamp-2 mb-1">
+                  ${book.title}
+                </h3>
+                <p class="text-xs text-cyan-400/90 font-medium mb-2.5">Oleh: ${book.author}</p>
+                <p class="text-xs text-gray-400 line-clamp-3 leading-relaxed">
+                  ${book.description || 'Tidak ada deskripsi tambahan.'}
+                </p>
+              </div>
+
+              <!-- Actions -->
+              <div class="pt-3 border-t border-border/60 flex items-center gap-2">
+                <a href="${book.downloadUrl}" target="_blank" download class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-md shadow-amber-500/10">
+                  <i data-lucide="download-cloud" class="w-4 h-4"></i> Download
+                </a>
+                <button onclick="copyLink('${book.downloadUrl}')" title="Salin Direct Link Download" class="p-2 bg-bg border border-border rounded-xl text-gray-400 hover:text-white hover:border-amber-500/50 transition-colors">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function getFallbackCoverHtml(title, category) {
+      return `
+        <div class="w-full h-full bg-gradient-to-br from-slate-900 to-card p-6 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-amber-500/10 rounded-full blur-xl"></div>
+          <div class="text-[10px] font-mono uppercase tracking-widest text-amber-500/80">Kover Pustaka</div>
+          <div>
+            <div class="text-sm font-extrabold text-white line-clamp-3 leading-snug mb-1">${title}</div>
+            <div class="text-[10px] text-gray-400 font-mono">${category}</div>
+          </div>
+          <div class="w-8 h-1 bg-gradient-to-r from-amber-500 to-cyan-500 rounded-full"></div>
+        </div>
+      `;
+    }
+
+    function escapeQuotes(str) {
+      return (str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    // Copy to clipboard helper
+    function copyLink(url) {
+      if (!url || url === '#') {
+        showToast('Link download tidak tersedia', 'error');
+        return;
+      }
+      const dummy = document.createElement('input');
+      document.body.appendChild(dummy);
+      dummy.value = url;
+      dummy.select();
+      document.execCommand('copy');
+      document.body.removeChild(dummy);
+
+      showToast('URL Download berhasil disalin!', 'success');
+    }
+
+    // Toast notification
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      
+      const bgColor = type === 'success' ? 'bg-emerald-500 text-slate-950 font-semibold' :
+                      type === 'error' ? 'bg-red-500 text-white font-semibold' :
+                      'bg-amber-500 text-slate-950 font-semibold';
+      
+      toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl shadow-2xl text-xs ${bgColor} transform transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : type === 'error' ? 'alert-triangle' : 'info'}" class="w-4 h-4"></i> ${message}`;
+      
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 10);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+
+    // =========================================================================
+    // ADMIN MODAL & GITHUB API ENGINE
+    // =========================================================================
+
+    function openAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      const content = document.getElementById('admin-modal-content');
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        modal.classList.remove('opacity-0');
+        content.classList.remove('scale-95');
+      }, 10);
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      const content = document.getElementById('admin-modal-content');
+      modal.classList.add('opacity-0');
+      content.classList.add('scale-95');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 200);
+    }
+
+    function switchAdminTab(tab) {
+      ['setup', 'upload', 'manage'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.classList.remove('border-amber-500', 'text-amber-400');
+        btn.classList.add('border-transparent');
+      });
+
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-btn-${tab}`);
+      activeBtn.classList.add('border-amber-500', 'text-amber-400');
+      activeBtn.classList.remove('border-transparent');
+    }
+
+    function saveGitHubSettings() {
+      const owner = document.getElementById('gh-owner').value.trim();
+      const repo = document.getElementById('gh-repo').value.trim();
+      const branch = document.getElementById('gh-branch').value.trim() || 'main';
+      const token = document.getElementById('gh-token').value.trim();
+
+      localStorage.setItem('fs_gh_owner', owner);
+      localStorage.setItem('fs_gh_repo', repo);
+      localStorage.setItem('fs_gh_branch', branch);
+      localStorage.setItem('fs_gh_token', token);
+
+      showToast('Pengaturan GitHub disimpan di browser', 'success');
+    }
+
+    async function testGitHubConnection() {
+      saveGitHubSettings();
+      const owner = document.getElementById('gh-owner').value.trim();
+      const repo = document.getElementById('gh-repo').value.trim();
+      const token = document.getElementById('gh-token').value.trim();
+      const statusDiv = document.getElementById('connection-status');
+
+      if (!owner || !repo) {
+        showToast('Username & Repository wajib diisi!', 'error');
+        return;
+      }
+
+      statusDiv.classList.remove('hidden', 'bg-red-500/10', 'text-red-400', 'bg-emerald-500/10', 'text-emerald-400');
+      statusDiv.classList.add('bg-border', 'text-gray-300');
+      statusDiv.textContent = 'Mengecek koneksi ke API GitHub...';
+
+      try {
+        const headers = { 'Accept': 'application/vnd.github.v3+json' };
+        if (token) headers['Authorization'] = `token ${token}`;
+
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers });
+        if (res.ok) {
+          const data = await res.json();
+          statusDiv.className = 'p-3 rounded-xl text-xs font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+          statusDiv.textContent = `✓ Terhubung! Repository "${data.full_name}" (Default branch: ${data.default_branch})`;
+        } else {
+          const errData = await res.json();
+          throw new Error(errData.message || 'Gagal terhubung ke repo');
+        }
+      } catch (err) {
+        statusDiv.className = 'p-3 rounded-xl text-xs font-mono bg-red-500/10 text-red-400 border border-red-500/20';
+        statusDiv.textContent = `✕ Error API: ${err.message}. Pastikan username & repo benar dan PAT memiliki permission 'repo'.`;
+      }
+    }
+
+    function setUploadMode(mode) {
+      activeUploadMode = mode;
+      const btnDirect = document.getElementById('btn-mode-direct');
+      const btnLink = document.getElementById('btn-mode-link');
+      const containerDirect = document.getElementById('upload-mode-direct-container');
+      const containerLink = document.getElementById('upload-mode-link-container');
+
+      if (mode === 'direct') {
+        btnDirect.className = 'flex-1 py-1.5 rounded-lg text-xs font-medium bg-amber-500 text-slate-950 transition-all text-center';
+        btnLink.className = 'flex-1 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all text-center';
+        containerDirect.classList.remove('hidden');
+        containerLink.classList.add('hidden');
+      } else {
+        btnLink.className = 'flex-1 py-1.5 rounded-lg text-xs font-medium bg-amber-500 text-slate-950 transition-all text-center';
+        btnDirect.className = 'flex-1 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-all text-center';
+        containerLink.classList.remove('hidden');
+        containerDirect.classList.add('hidden');
+      }
+    }
+
+    function checkFileSize(input) {
+      const fileWarning = document.getElementById('file-size-warning');
+      if (input.files && input.files[0]) {
+        const sizeMb = input.files[0].size / (1024 * 1024);
+        if (sizeMb > 25) {
+          fileWarning.classList.remove('hidden');
+        } else {
+          fileWarning.classList.add('hidden');
+        }
+      }
+    }
+
+    // Helper: Convert File to Base64
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => {
+          // Remove Data-URL declaration header (e.g. "data:application/pdf;base64,")
+          const base64String = reader.result.split(',')[1];
+          resolve(base64String);
+        };
+        reader.onerror = error => reject(error);
+      });
+    }
+
+    // UTF-8 Clean Base64 Encoder/Decoder for JSON Content
+    function utf8_to_b64(str) {
+      return window.btoa(unescape(encodeURIComponent(str)));
+    }
+    function b64_to_utf8(str) {
+      return decodeURIComponent(escape(window.atob(str)));
+    }
+
+    // Upload book process handler
+    async function executeUploadBook() {
+      const owner = localStorage.getItem('fs_gh_owner');
+      const repo = localStorage.getItem('fs_gh_repo');
+      const branch = localStorage.getItem('fs_gh_branch') || 'main';
+      const token = localStorage.getItem('fs_gh_token');
+
+      if (!owner || !repo || !token) {
+        showToast('Lengkapi GitHub Username, Repo, & Token di Tab Setup dahulu!', 'error');
+        switchAdminTab('setup');
+        return;
+      }
+
+      const title = document.getElementById('up-title').value.trim();
+      const author = document.getElementById('up-author').value.trim();
+      const category = document.getElementById('up-category').value;
+      const description = document.getElementById('up-description').value.trim();
+
+      if (!title || !author) {
+        showToast('Judul dan Penulis buku wajib diisi!', 'error');
+        return;
+      }
+
+      const progressContainer = document.getElementById('upload-progress-container');
+      const progressBar = document.getElementById('upload-progress-bar');
+      const statusText = document.getElementById('upload-status-text');
+      const submitBtn = document.getElementById('btn-submit-upload');
+
+      progressContainer.classList.remove('hidden');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-50');
+
+      try {
+        let finalDownloadUrl = '';
+        let finalFormat = 'PDF';
+        let finalSize = 'N/A';
+        let finalCoverUrl = document.getElementById('up-cover-url').value.trim();
+
+        // 1. Process Cover Image Upload if selected
+        const coverFileInput = document.getElementById('up-cover-file');
+        if (coverFileInput.files && coverFileInput.files[0]) {
+          const coverFile = coverFileInput.files[0];
+          statusText.textContent = `Uploading cover "${coverFile.name}" ke GitHub...`;
+          progressBar.style.width = '20%';
+
+          const coverB64 = await fileToBase64(coverFile);
+          const sanitizedCoverName = `${Date.now()}_${coverFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+          
+          const coverApiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/covers/${sanitizedCoverName}`;
+          const coverRes = await fetch(coverApiUrl, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `token ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `Upload cover: ${coverFile.name}`,
+              content: coverB64,
+              branch: branch
+            })
+          });
+
+          if (!coverRes.ok) throw new Error('Gagal mengunggah file gambar cover ke repo.');
+          
+          // Generate raw/gh-pages URL
+          finalCoverUrl = `https://${owner}.github.io/${repo}/covers/${sanitizedCoverName}`;
+        }
+
+        // 2. Process Book File Upload (Direct vs Link)
+        if (activeUploadMode === 'direct') {
+          const fileInput = document.getElementById('up-file-input');
+          if (!fileInput.files || !fileInput.files[0]) {
+            throw new Error('Pilih file buku yang ingin di-upload!');
+          }
+
+          const bookFile = fileInput.files[0];
+          const sizeMb = (bookFile.size / (1024 * 1024)).toFixed(1);
+          finalSize = `${sizeMb} MB`;
+          finalFormat = bookFile.name.split('.').pop().toUpperCase();
+
+          statusText.textContent = `Uploading file buku (${sizeMb} MB) ke GitHub (Mungkin memakan beberapa detik)...`;
+          progressBar.style.width = '50%';
+
+          const bookB64 = await fileToBase64(bookFile);
+          const sanitizedFileName = `${Date.now()}_${bookFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+
+          const bookApiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/books/${sanitizedFileName}`;
+          const uploadRes = await fetch(bookApiUrl, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `token ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `Upload buku: ${bookFile.name}`,
+              content: bookB64,
+              branch: branch
+            })
+          });
+
+          if (!uploadRes.ok) {
+            const errJson = await uploadRes.json();
+            throw new Error(errJson.message || 'Gagal mengunggah file buku.');
+          }
+
+          finalDownloadUrl = `https://${owner}.github.io/${repo}/books/${sanitizedFileName}`;
+
+        } else {
+          // Mode Link External
+          finalDownloadUrl = document.getElementById('up-external-url').value.trim();
+          finalFormat = document.getElementById('up-ext-format').value.trim() || 'PDF';
+          finalSize = document.getElementById('up-ext-size').value.trim() || 'Link Direct';
+
+          if (!finalDownloadUrl) throw new Error('URL Download Eksternal wajib diisi!');
+        }
+
+        // 3. Update books.json in GitHub Repo
+        statusText.textContent = 'Memperbarui file books.json di repository...';
+        progressBar.style.width = '80%';
+
+        const jsonApiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/books.json`;
+        
+        let existingSha = null;
+        let currentBooksList = [];
+
+        // Check if books.json already exists in repo to get SHA
+        const checkJsonRes = await fetch(`${jsonApiUrl}?ref=${branch}`, {
+          headers: { 'Authorization': `token ${token}` }
+        });
+
+        if (checkJsonRes.ok) {
+          const jsonFileMeta = await checkJsonRes.json();
+          existingSha = jsonFileMeta.sha;
+          const decodedContent = b64_to_utf8(jsonFileMeta.content);
+          currentBooksList = JSON.parse(decodedContent);
+        } else {
+          // If using local demo fallback, start fresh
+          currentBooksList = [];
+        }
+
+        // New book object
+        const newBookObj = {
+          id: `book-${Date.now()}`,
+          title: title,
+          author: author,
+          category: category,
+          format: finalFormat,
+          size: finalSize,
+          downloadUrl: finalDownloadUrl,
+          coverUrl: finalCoverUrl,
+          description: description,
+          addedAt: new Date().toISOString()
+        };
+
+        currentBooksList.unshift(newBookObj);
+
+        // Put updated books.json
+        const updatedJsonB64 = utf8_to_b64(JSON.stringify(currentBooksList, null, 2));
+
+        const putJsonBody = {
+          message: `Update catalog: Tambah buku "${title}"`,
+          content: updatedJsonB64,
+          branch: branch
+        };
+        if (existingSha) putJsonBody.sha = existingSha;
+
+        const updateJsonRes = await fetch(jsonApiUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `token ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(putJsonBody)
+        });
+
+        if (!updateJsonRes.ok) throw new Error('Gagal memperbarui file books.json di GitHub.');
+
+        progressBar.style.width = '100%';
+        statusText.textContent = 'Berhasil dipublikasikan!';
+
+        showToast('Buku baru berhasil di-upload dan dipublikasikan!', 'success');
+
+        // Refresh UI state
+        booksData = currentBooksList;
+        document.getElementById('demo-banner').classList.add('hidden');
+        renderCategoryPills();
+        renderBooks();
+        updateStats();
+        renderManageList();
+
+        // Reset Form
+        document.getElementById('up-title').value = '';
+        document.getElementById('up-author').value = '';
+        document.getElementById('up-description').value = '';
+        document.getElementById('up-file-input').value = '';
+        document.getElementById('up-external-url').value = '';
+        document.getElementById('up-cover-file').value = '';
+        document.getElementById('up-cover-url').value = '';
+
+        setTimeout(() => {
+          progressContainer.classList.add('hidden');
+          switchAdminTab('manage');
+        }, 1000);
+
+      } catch (err) {
+        showToast(err.message, 'error');
+        statusText.textContent = `Error: ${err.message}`;
+        statusText.classList.remove('text-cyan-400');
+        statusText.classList.add('text-red-400');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50');
+      }
+    }
+
+    // TAB 3: MANAGE BOOKS (DELETE ITEM)
+    function renderManageList() {
+      const container = document.getElementById('manage-book-list');
+      if (booksData.length === 0) {
+        container.innerHTML = '<p class="text-gray-500 text-center py-4">Belum ada buku dalam katalog.</p>';
+        return;
+      }
+
+      container.innerHTML = booksData.map(book => `
+        <div class="flex items-center justify-between p-3 bg-bg border border-border rounded-xl">
+          <div class="flex items-center gap-3 overflow-hidden">
+            <div class="w-8 h-10 bg-card rounded flex items-center justify-center font-bold text-amber-500 shrink-0 text-[10px] border border-border">
+              ${book.format || 'PDF'}
+            </div>
+            <div class="truncate">
+              <h4 class="font-bold text-white text-xs truncate">${book.title}</h4>
+              <p class="text-[11px] text-gray-400">${book.author} • <span class="text-amber-400">${book.category}</span></p>
+            </div>
+          </div>
+          <button onclick="deleteBook('${book.id}')" class="p-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors shrink-0" title="Hapus Buku">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    async function deleteBook(id) {
+      if (!confirm('Apakah kamu yakin ingin menghapus buku ini dari daftar catalog?')) return;
+
+      const owner = localStorage.getItem('fs_gh_owner');
+      const repo = localStorage.getItem('fs_gh_repo');
+      const branch = localStorage.getItem('fs_gh_branch') || 'main';
+      const token = localStorage.getItem('fs_gh_token');
+
+      const updatedList = booksData.filter(b => b.id !== id);
+
+      if (owner && repo && token) {
+        showToast('Memperbarui katalog di GitHub...', 'info');
+        try {
+          const jsonApiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/books.json`;
+          const getRes = await fetch(`${jsonApiUrl}?ref=${branch}`, {
+            headers: { 'Authorization': `token ${token}` }
+          });
+
+          if (getRes.ok) {
+            const meta = await getRes.json();
+            const updatedJsonB64 = utf8_to_b64(JSON.stringify(updatedList, null, 2));
+
+            const putRes = await fetch(jsonApiUrl, {
+              method: 'PUT',
+              headers: {
+                'Authorization': `token ${token}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                message: `Delete book entry`,
+                content: updatedJsonB64,
+                sha: meta.sha,
+                branch: branch
+              })
+            });
+
+            if (!putRes.ok) throw new Error('Gagal memperbarui file di GitHub');
+          }
+        } catch (err) {
+          showToast(`Gagal sync ke GitHub: ${err.message}`, 'error');
+        }
+      }
+
+      booksData = updatedList;
+      renderBooks();
+      updateStats();
+      renderManageList();
+      showToast('Buku berhasil dihapus!', 'success');
+    }
+
+    // Backup Export
+    function exportJSONBackup() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(booksData, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", "books.json");
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+  </script>
+</body>
+</html>
